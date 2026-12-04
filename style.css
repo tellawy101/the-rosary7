@@ -12,13 +12,13 @@
         }
 
         .dark-mode {
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --chip-bg: #334155;
-            --shadow: 0 10px 40px rgba(0,0,0,0.3);
-        }
+    --bg: #0a1517;
+    --card-bg: #12272b;
+    --text-main: #eef7f6;
+    --text-muted: #8fb3b0;
+    --chip-bg: #0d1d20;
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Tajawal', sans-serif; }
 
@@ -41,6 +41,7 @@
         }
 
         .header-row {
+            gap: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -143,6 +144,10 @@
             margin-top: 5px;
         }
 .theme-btn svg, .vibration-btn svg, .action-btn svg { width: 23px; height: 23px; }
+.theme-btn, .vibration-btn, .action-btn { color: var(--text-main); }
+.actions-row { display: flex; justify-content: center; gap: 10px; }
+.mode-btn { padding: 0 20px; height: 52px; border-radius: 14px; border: none; background: var(--card-bg); box-shadow: var(--shadow); color: var(--text-muted); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: var(--transition); }
+.mode-btn.active { background: var(--primary); color: white; }
         .theme-btn, .vibration-btn {
             background: var(--card-bg);
             width: 45px;
@@ -281,6 +286,7 @@
         }
 
         .record-pill {
+            position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%); margin-top: 0;
             background: var(--chip-bg);
             padding: 4px 12px;
             border-radius: 20px;
@@ -399,3 +405,6 @@
         }
 
         .history-list { text-align: right; max-height: 300px; overflow-y: auto; padding: 5px; }
+        #activeZikrPill { min-width: 0; flex: 1; }
+#activeZikrName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
