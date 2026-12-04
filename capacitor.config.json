@@ -1,0 +1,9 @@
+{
+  "appId": "com.zekr.tasbeeh",
+  "appName": "Rosary",
+  "webDir": "www",
+  "backgroundColor": "#0a1517",
+  "android": {
+    "allowMixedContent": false
+  }
+}
