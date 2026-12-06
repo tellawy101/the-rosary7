@@ -408,3 +408,24 @@
         #activeZikrPill { min-width: 0; flex: 1; }
 #activeZikrName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.side-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transition: var(--transition); z-index: 900; }
+.side-overlay.active { opacity: 1; visibility: visible; }
+.side-menu { position: fixed; top: 0; right: 0; height: 100%; width: 75%; max-width: 320px; background: var(--card-bg); color: var(--text-main); transform: translateX(100%); transition: var(--transition); z-index: 901; padding: 20px; overflow-y: auto; box-shadow: var(--shadow); }
+.side-menu.active { transform: translateX(0); }
+.side-title { font-weight: 900; font-size: 1.2rem; margin: 15px 0 10px; }
+.side-item { display: block; width: 100%; text-align: right; background: var(--chip-bg); color: var(--text-main); border: none; border-radius: 12px; padding: 14px; margin-bottom: 8px; font-family: inherit; font-size: 1rem; font-weight: 700; }
+.day-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid var(--chip-bg); }
+.side-menu { right: auto; left: 0; transform: translateX(-100%); }
+.side-menu.active { transform: translateX(0); }
+#menuBtn svg { display: none; }
+#menuBtn::before { content: ""; display: block; width: 22px; height: 3px; background: currentColor; border-radius: 2px; box-shadow: 0 -7px 0 currentColor, 0 7px 0 currentColor; }
+#menuBtn { display: flex; align-items: center; justify-content: center; }
+.day-detail { display: none; padding: 0 6px 8px 6px; }
+.day-detail.open { display: block; }
+.day-detail-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; opacity: 0.8; padding: 3px 0; }
+.day-detail-row span { flex: 1; text-align: right; padding-left: 8px; }
+.day-row span:first-child { flex: 1; }
+.day-arrow { display: flex; align-items: center; margin-right: 8px; opacity: 0.85; transition: transform 0.2s; }
+.day-arrow.open { transform: rotate(180deg); }
+.day-block { border-bottom: 1px solid var(--chip-bg); }
+.day-row { border-bottom: none; }

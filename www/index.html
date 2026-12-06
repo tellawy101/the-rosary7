@@ -24,7 +24,7 @@
         <div style="display: flex; gap: 10px;">
             <button class="theme-btn" id="resetBtn" onclick="showResetGoalModal(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
             <button class="theme-btn" id="themeToggle" onclick="toggleTheme(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-            <button class="vibration-btn" id="vibrationToggle" onclick="toggleVibration(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9v6M21 9v6M5.5 10.5v3M18.5 10.5v3"/></svg></button>
+            <button class="vibration-btn" id="menuBtn" onclick="openSideMenu(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9v6M21 9v6M5.5 10.5v3M18.5 10.5v3"/></svg></button>
         </div>
     </div>
     
@@ -119,6 +119,14 @@
             <button class="modal-btn btn-cancel" onclick="hideHistoryModal(event)">إغلاق</button>
         </div>
     </div>
+</div>
+<div id="sideOverlay" class="side-overlay" onclick="closeSideMenu(event)"></div>
+<div id="sideMenu" class="side-menu">
+    <div class="side-title">القائمة</div>
+    <button class="side-item" onclick="toggleVibration(event)">الاهتزاز</button>
+    <button class="side-item" onclick="toggleSound(event)">الصوت</button>
+    <div class="side-title">سجل الأيام</div>
+    <div id="dayLogList"></div>
 </div>
 <script src="app.js"></script>
 </body>

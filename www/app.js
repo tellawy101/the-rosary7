@@ -8,6 +8,8 @@
 
     let currentIdx = parseInt(localStorage.getItem('currentZikrIdx')) || 0;
     let autoInterval = null;
+    let dayLog = JSON.parse(localStorage.getItem('dayLog')) || {};
+    let dayDetail = JSON.parse(localStorage.getItem('dayDetail')) || {};
     let vibrationEnabled = localStorage.getItem('vibrationEnabled') !== 'false';
     if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); document.getElementById('themeToggle').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'; }
 
@@ -126,6 +128,11 @@
         
         zikrs[currentIdx].count++;
         zikrs[currentIdx].total++;
+        const dk = new Date().toDateString(); dayLog[dk] = (dayLog[dk] || 0) + 1;
+if (!dayDetail[dk]) dayDetail[dk] = {};
+dayDetail[dk][zikrs[currentIdx].name] = (dayDetail[dk][zikrs[currentIdx].name] || 0) + 1;
+localStorage.setItem('dayLog', JSON.stringify(dayLog));
+localStorage.setItem('dayDetail', JSON.stringify(dayDetail));
         const nowDay = new Date().toDateString();
         if (zikrs[currentIdx].day !== nowDay) { zikrs[currentIdx].today = 0; zikrs[currentIdx].day = nowDay; }
         if (prayerMode) zikrs[currentIdx].today = (zikrs[currentIdx].today || 0) + 1;
@@ -174,7 +181,7 @@
     let isTouchDevice = false;
 
     clickArea.addEventListener('touchstart', (e) => {
-        if (e.target === clickArea) {
+        if (e.target === clickArea && inCircle(e)) {
             e.preventDefault();
             isTouchDevice = true;
             increment();
@@ -189,7 +196,7 @@
             isTouchDevice = false;
             return;
         }
-        if (e.target === clickArea) {
+        if (e.target === clickArea && inCircle(e)) {
             e.preventDefault();
             increment();
             startAutoIncrement();
@@ -286,14 +293,23 @@
         }
     }
 
-    // تبديل وضع الصلوات
-    function togglePrayerMode(e) {
-        if (e) e.stopPropagation();
-        prayerMode = !prayerMode;
-        localStorage.setItem('prayerMode', prayerMode);
-        updateModeButton();
-        updateDisplay();
+   function togglePrayerMode(e) {
+    if (e) e.stopPropagation();
+    prayerMode = !prayerMode;
+    if (prayerMode) {
+        localStorage.setItem('normalCounts', JSON.stringify(zikrs.map(function(z) { return z.count; })));
+        zikrs.forEach(function(z) { z.count = 0; });
+    } else {
+        try {
+            const saved = JSON.parse(localStorage.getItem('normalCounts'));
+            if (saved) { zikrs.forEach(function(z, i) { z.count = saved[i] || 0; }); }
+        } catch (err) {}
+        localStorage.removeItem('normalCounts');
     }
+    localStorage.setItem('prayerMode', prayerMode);
+    updateModeButton();
+    updateDisplay();
+}
 
     function updateModeButton() {
         const btn = document.getElementById('prayerModeBtn');
@@ -492,3 +508,84 @@
     autoFullscreen();
 
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+function renderDayLog() {
+    const box = document.getElementById('dayLogList');
+    box.innerHTML = '';
+    const keys = Object.keys(dayLog).sort((a, b) => new Date(b) - new Date(a));
+    if (!keys.length) {
+        const empty = document.createElement('div');
+        empty.className = 'day-row';
+        empty.textContent = 'لسه مفيش تسجيل';
+        box.appendChild(empty);
+        return;
+    }
+    const t = new Date().toDateString();
+    const y = new Date(Date.now() - 86400000).toDateString();
+    keys.forEach(function(k) {
+        const det = document.createElement('div');
+        det.className = 'day-detail';
+        const d = dayDetail[k] || {};
+        const names = Object.keys(d);
+        let tracked = 0;
+        names.forEach(function(n) {
+            tracked += d[n];
+            const r = document.createElement('div');
+            r.className = 'day-detail-row';
+            const a = document.createElement('span');
+            a.textContent = n;
+            const b = document.createElement('b');
+            b.textContent = d[n];
+            r.appendChild(a);
+            r.appendChild(b);
+            det.appendChild(r);
+        });
+        const rest = dayLog[k] - tracked;
+        if (rest > 0) {
+            const r = document.createElement('div');
+            r.className = 'day-detail-row';
+            const a = document.createElement('span');
+            a.textContent = 'من غير تفصيل';
+            const b = document.createElement('b');
+            b.textContent = rest;
+            r.appendChild(a);
+            r.appendChild(b);
+            det.appendChild(r);
+        }
+        const row = document.createElement('div');
+        row.className = 'day-row';
+        const label = document.createElement('span');
+        label.textContent = k === t ? 'اليوم' : k === y ? 'أمس' : k;
+        const tot = document.createElement('b');
+        tot.textContent = dayLog[k];
+        row.appendChild(label);
+        row.appendChild(tot);
+        const arrow = document.createElement('span');
+arrow.className = 'day-arrow';
+arrow.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+row.appendChild(arrow);
+row.onclick = function() { det.classList.toggle('open'); arrow.classList.toggle('open'); };
+        const wrap = document.createElement('div');
+wrap.className = 'day-block';
+wrap.appendChild(row);
+wrap.appendChild(det);
+box.appendChild(wrap);
+    });
+}
+function openSideMenu(e) {
+    if (e) e.stopPropagation();
+    renderDayLog();
+    document.getElementById('sideMenu').classList.add('active');
+    document.getElementById('sideOverlay').classList.add('active');
+}
+function closeSideMenu(e) {
+    if (e) e.stopPropagation();
+    document.getElementById('sideMenu').classList.remove('active');
+    document.getElementById('sideOverlay').classList.remove('active');
+}
+function inCircle(e) {
+    const w = document.querySelector('.counter-wrapper').getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    const dx = p.clientX - (w.left + w.width / 2);
+    const dy = p.clientY - (w.top + w.height / 2);
+    return Math.sqrt(dx * dx + dy * dy) <= 130;
+}
